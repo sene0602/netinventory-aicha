@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="form-card">
+            <h3 class="mb-4">
+                <i class="fas fa-plus-circle me-2"></i>Ajouter un équipement
+            </h3>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Nom de l'équipement</label>
+                    <input type="text" name="name" class="form-control"
+                           placeholder="Ex: Routeur Principal" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Adresse IP</label>
+                    <input type="text" name="ip" class="form-control"
+                           placeholder="Ex: 192.168.1.1" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Type d'équipement</label>
+                    <select name="type" class="form-select" required>
+                        <option value="">-- Choisir un type --</option>
+                        <option value="Routeur">Routeur</option>
+                        <option value="Switch">Switch</option>
+                        <option value="Serveur">Serveur</option>
+                        <option value="Point d'accès">Point d'accès</option>
+                        <option value="Firewall">Firewall</option>
+                        <option value="PC">PC</option>
+                        <option value="Autre">Autre</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Localisation</label>
+                    <input type="text" name="location" class="form-control"
+                           placeholder="Ex: Salle serveur, Bâtiment A">
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Enregistrer
+                    </button>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Retour
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

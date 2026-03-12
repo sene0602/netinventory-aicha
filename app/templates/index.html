@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-list me-2"></i>Inventaire des équipements</h2>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('main.export_csv') }}" class="btn-secondary-custom">
+            <i class="fas fa-download me-2"></i>Export CSV
+        </a>
+        {% if current_user.is_admin() %}
+        <a href="{{ url_for('main.add_device') }}" class="btn-neon-primary">
+            <i class="fas fa-plus me-2"></i>Ajouter
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- FILTRES ET RECHERCHE -->
+<div class="filter-card mb-4">
+    <form method="GET" action="{{ url_for('main.index') }}" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">Recherche</label>
+            <div class="search-input">
+                <i class="fas fa-search"></i>
+                <input type="text" name="search" class="form-control"
+                       placeholder="Nom, IP, localisation..."
+                       value="{{ search }}">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Type</label>
+            <select name="type" class="form-select">
+                <option value="">Tous les types</option>
+                {% for t in all_types %}
+                <option value="{{ t }}" {{ 'selected' if filter_type == t }}>{{ t }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Statut</label>
+            <select name="status" class="form-select">
+                <option value="">Tous</option>
+                <option value="actif" {{ 'selected' if filter_status == 'actif' }}>Actif</option>
+                <option value="inactif" {{ 'selected' if filter_status == 'inactif' }}>Inactif</option>
+                <option value="inconnu" {{ 'selected' if filter_status == 'inconnu' }}>Inconnu</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn-neon-primary w-100">
+                <i class="fas fa-filter me-1"></i>Filtrer
+            </button>
+            <a href="{{ url_for('main.index') }}" class="btn-secondary-custom w-100 text-center">
+                <i class="fas fa-times"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- STATS -->
+<div class="row mb-4 g-3">
+    <div class="col-md-4">
+        <div class="stat-card total">
+            <div class="stat-number">{{ devices|length }}</div>
+            <div class="stat-label"><i class="fas fa-server me-1"></i>Total équipements</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card active">
+            <div class="stat-number">{{ devices|selectattr('status', 'equalto', 'actif')|list|length }}</div>
+            <div class="stat-label"><i class="fas fa-check-circle me-1"></i>Actifs</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card inactive">
+            <div class="stat-number">{{ devices|selectattr('status', 'equalto', 'inactif')|list|length }}</div>
+            <div class="stat-label"><i class="fas fa-times-circle me-1"></i>Inactifs</div>
+        </div>
+    </div>
+</div>
+
+<!-- TABLEAU -->
+{% if devices %}
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Nom</th>
+                <th>Adresse IP</th>
+                <th>Type</th>
+                <th>Localisation</th>
+                <th>Statut</th>
+                <th>Ajouté le</th>
+                {% if current_user.is_admin() %}<th>Actions</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for device in devices %}
+            <tr>
+                <td>{{ device.id }}</td>
+                <td><strong>{{ device.name }}</strong></td>
+                <td><code>{{ device.ip }}</code></td>
+                <td><span class="badge-type">{{ device.type }}</span></td>
+                <td>{{ device.location }}</td>
+                <td>
+                    {% if device.status == 'actif' %}
+                        <span class="badge-actif"><i class="fas fa-circle me-1" style="font-size:0.6rem"></i>Actif</span>
+                    {% elif device.status == 'inactif' %}
+                        <span class="badge-inactif"><i class="fas fa-circle me-1" style="font-size:0.6rem"></i>Inactif</span>
+                    {% else %}
+                        <span class="badge-inconnu"><i class="fas fa-circle me-1" style="font-size:0.6rem"></i>Inconnu</span>
+                    {% endif %}
+                </td>
+                <td>{{ device.added_at.strftime('%d/%m/%Y') }}</td>
+                {% if current_user.is_admin() %}
+                <td>
+                    <a href="{{ url_for('main.ping', id=device.id) }}" class="btn-sm-icon btn-ping" title="Pinger">
+                        <i class="fas fa-satellite-dish"></i>
+                    </a>
+                    <a href="{{ url_for('main.edit_device', id=device.id) }}" class="btn-sm-icon btn-edit ms-1" title="Modifier">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{{ url_for('main.delete_device', id=device.id) }}"
+                       class="btn-sm-icon btn-del ms-1"
+                       onclick="return confirm('Supprimer cet équipement ?')"
+                       title="Supprimer">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-search"></i>
+    <h4>Aucun résultat trouvé</h4>
+    <p>Essayez d'autres critères de recherche</p>
+    <a href="{{ url_for('main.index') }}" class="btn-neon-primary mt-3">
+        <i class="fas fa-times me-2"></i>Réinitialiser
+    </a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:5.7
+    container_name: netinventory-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: netinventory
+      MYSQL_USER: aicha
+      MYSQL_PASSWORD: aicha123
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - netinventory-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "aicha", "-paicha123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: netinventory-app
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: mysql+pymysql://aicha:aicha123@db:3306/netinventory
+      SECRET_KEY: netinventory-aicha-secret-2026
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - netinventory-network
+
+networks:
+  netinventory-network:
+    driver: bridge
+
+volumes:
+  mysql_data:

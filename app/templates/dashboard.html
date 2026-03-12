@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-chart-line me-2"></i>Tableau de bord</h2>
+    <a href="{{ url_for('main.index') }}" class="btn-neon-primary">
+        <i class="fas fa-list me-2"></i>Voir l'inventaire
+    </a>
+</div>
+
+<!-- STAT CARDS -->
+<div class="row mb-4 g-3">
+    <div class="col-md-3">
+        <div class="stat-card total">
+            <div class="stat-number">{{ total }}</div>
+            <div class="stat-label"><i class="fas fa-server me-1"></i>Total</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card active">
+            <div class="stat-number">{{ actifs }}</div>
+            <div class="stat-label"><i class="fas fa-check-circle me-1"></i>Actifs</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card inactive">
+            <div class="stat-number">{{ inactifs }}</div>
+            <div class="stat-label"><i class="fas fa-times-circle me-1"></i>Inactifs</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card unknown">
+            <div class="stat-number">{{ inconnus }}</div>
+            <div class="stat-label"><i class="fas fa-question-circle me-1"></i>Inconnus</div>
+        </div>
+    </div>
+</div>
+
+<!-- GRAPHIQUES -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="chart-card">
+            <h5 class="chart-title"><i class="fas fa-chart-pie me-2"></i>Statut des équipements</h5>
+            <div class="chart-container">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="chart-card">
+            <h5 class="chart-title"><i class="fas fa-chart-bar me-2"></i>Équipements par type</h5>
+            <div class="chart-container">
+                <canvas id="typeChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DERNIERS EQUIPEMENTS -->
+<div class="chart-card">
+    <h5 class="chart-title"><i class="fas fa-clock me-2"></i>Derniers équipements ajoutés</h5>
+    {% if devices %}
+    <div class="table-responsive mt-3">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Adresse IP</th>
+                    <th>Type</th>
+                    <th>Statut</th>
+                    <th>Ajouté le</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for device in devices[-5:]|reverse %}
+                <tr>
+                    <td><strong>{{ device.name }}</strong></td>
+                    <td><code>{{ device.ip }}</code></td>
+                    <td><span class="badge-type">{{ device.type }}</span></td>
+                    <td>
+                        {% if device.status == 'actif' %}
+                            <span class="badge-actif"><i class="fas fa-circle me-1" style="font-size:0.6rem"></i>Actif</span>
+                        {% elif device.status == 'inactif' %}
+                            <span class="badge-inactif"><i class="fas fa-circle me-1" style="font-size:0.6rem"></i>Inactif</span>
+                        {% else %}
+                            <span class="badge-inconnu">Inconnu</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ device.added_at.strftime('%d/%m/%Y') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-center mt-3" style="color: var(--text-muted)">Aucun équipement enregistré</p>
+    {% endif %}
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+    Chart.defaults.color = '#8b7355';
+    Chart.defaults.borderColor = 'rgba(139,94,60,0.1)';
+
+    // Graphique statut
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Actifs', 'Inactifs', 'Inconnus'],
+            datasets: [{
+                data: [{{ actifs }}, {{ inactifs }}, {{ inconnus }}],
+                backgroundColor: [
+                    'rgba(45, 106, 79, 0.8)',
+                    'rgba(155, 58, 53, 0.8)',
+                    'rgba(184, 134, 11, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(45, 106, 79, 1)',
+                    'rgba(155, 58, 53, 1)',
+                    'rgba(184, 134, 11, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 20, font: { size: 13 } }
+                }
+            }
+        }
+    });
+
+    // Graphique types
+    const typeLabels = {{ types.keys()|list|tojson }};
+    const typeData   = {{ types.values()|list|tojson }};
+
+    new Chart(document.getElementById('typeChart'), {
+        type: 'bar',
+        data: {
+            labels: typeLabels,
+            datasets: [{
+                label: 'Nombre d\'équipements',
+                data: typeData,
+                backgroundColor: 'rgba(139, 94, 60, 0.3)',
+                borderColor: 'rgba(139, 94, 60, 1)',
+                borderWidth: 2,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1, color: '#8b7355' },
+                    grid: { color: 'rgba(139,94,60,0.1)' }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#8b7355' }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

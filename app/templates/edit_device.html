@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="form-card">
+            <h3 class="mb-4">
+                <i class="fas fa-edit me-2"></i>Modifier un équipement
+            </h3>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Nom de l'équipement</label>
+                    <input type="text" name="name" class="form-control"
+                           value="{{ device.name }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Adresse IP</label>
+                    <input type="text" name="ip" class="form-control"
+                           value="{{ device.ip }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Type d'équipement</label>
+                    <select name="type" class="form-select" required>
+                        <option value="">-- Choisir un type --</option>
+                        <option value="Routeur" {% if device.type == 'Routeur' %}selected{% endif %}>Routeur</option>
+                        <option value="Switch" {% if device.type == 'Switch' %}selected{% endif %}>Switch</option>
+                        <option value="Serveur" {% if device.type == 'Serveur' %}selected{% endif %}>Serveur</option>
+                        <option value="Point d'accès" {% if device.type == "Point d'accès" %}selected{% endif %}>Point d'accès</option>
+                        <option value="Firewall" {% if device.type == 'Firewall' %}selected{% endif %}>Firewall</option>
+                        <option value="PC" {% if device.type == 'PC' %}selected{% endif %}>PC</option>
+                        <option value="Autre" {% if device.type == 'Autre' %}selected{% endif %}>Autre</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Localisation</label>
+                    <input type="text" name="location" class="form-control"
+                           value="{{ device.location }}">
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-save me-2"></i>Mettre à jour
+                    </button>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Retour
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
